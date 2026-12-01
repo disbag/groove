@@ -173,3 +173,44 @@ def test_vidika_explicit_empty_category():
     sections = {}
     assert vidika.fetch(FakeHttp("<p>Не найдено ни одного товара.</p>"), sections=sections) == []
     assert sections == dict.fromkeys(vidika.CATEGORIES, "пустой раздел")
+
+
+def test_vidika_stops_at_last_advertised_page(monkeypatch):
+    category = "/category/russkiy-vinil/"
+    monkeypatch.setattr(vidika, "CATEGORIES", [category])
+    catalog = load("vidika")
+    pager = f'<ul class="pagin"><li><a href="{category}?page=2">2</a></li></ul>'
+
+    second = re.sub(r'data-product-id="(\d+)"', r'data-product-id="9\1"', catalog)
+
+    class Catalog:
+        calls = 0
+
+        def get(self, url, params=None):
+            assert url == vidika.SHOP.base_url + category
+            self.calls += 1
+            assert params == {"page": self.calls}
+            html = {1: catalog + pager, 2: second + pager}[self.calls]
+            return type("Response", (), {"text": html})()
+
+    http = Catalog()
+    sections = {}
+    assert len(vidika.fetch(http, sections=sections)) == 4
+    assert http.calls == 2
+    assert sections == {category: "последняя страница (2)"}
+
+
+def test_vidika_rejects_an_empty_advertised_page(monkeypatch):
+    import pytest
+    category = "/category/russkiy-vinil/"
+    monkeypatch.setattr(vidika, "CATEGORIES", [category])
+    pager = f'<ul class="pagin"><li><a href="{category}?page=2">2</a></li></ul>'
+
+    class Catalog(FakeHttp):
+        def get(self, url, params=None):
+            if params == {"page": 2}:
+                return type("Response", (), {"text": "<p>Не найдено ни одного товара.</p>"})()
+            return super().get(url, params)
+
+    with pytest.raises(ValueError, match="странице 2"):
+        vidika.fetch(Catalog(load("vidika") + pager))

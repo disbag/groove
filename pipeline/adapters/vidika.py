@@ -5,6 +5,7 @@
 """
 
 import re
+from urllib.parse import parse_qs, urlsplit
 
 from ..http import PoliteSession
 from ..models import Offer, Shop
@@ -22,23 +23,30 @@ def fetch(http: PoliteSession, *, sections: dict | None = None) -> list[Offer]:
     offers: dict[str, Offer] = {}
     for category in CATEGORIES:
         seen_in_category: set[str] = set()
+        last_page = 1
         for page in range(1, 500):
-            html = _html.get_page(http, SHOP.base_url + category, {"page": page}, first=page == 1)
-            if html is None:
-                reason = "404"
-                break
-            batch = parse_listing(html)
-            fresh = [o for o in batch if o.external_id not in seen_in_category]
-            if not batch and "Не найдено ни одного товара." in html:
-                reason = "пустой раздел"
-                break
+            html = http.get(SHOP.base_url + category, params={"page": page}).text
+            doc = _html.soup(html)
+            batch = _parse_cards(doc)
             if not batch:
+                if page == 1 and not doc.select_one("div.products__item") and "Не найдено ни одного товара." in html:
+                    reason = "пустой раздел"
+                    break
                 raise ValueError(f"Не распознаны карточки на странице {page} раздела {category}")
+            fresh = {offer.external_id: offer for offer in batch if offer.external_id not in seen_in_category}
             if not fresh:
-                reason = "повтор страницы"
+                raise ValueError(f"Повтор карточек на странице {page} раздела {category}")
+            seen_in_category.update(fresh)
+            offers.update(fresh)
+
+            for link in doc.select("ul.pagin a[href]"):
+                href = urlsplit(link["href"])
+                numbers = parse_qs(href.query).get("page", [])
+                if href.path in ("", category) and numbers and numbers[0].isdigit():
+                    last_page = max(last_page, int(numbers[0]))
+            if page == last_page:
+                reason = f"последняя страница ({page})"
                 break
-            seen_in_category.update(o.external_id for o in fresh)
-            offers.update((o.external_id, o) for o in fresh)
         else:
             raise ValueError(f"Достигнут предел страниц раздела {category}")
         if sections is not None:
@@ -48,7 +56,10 @@ def fetch(http: PoliteSession, *, sections: dict | None = None) -> list[Offer]:
 
 
 def parse_listing(html: str) -> list[Offer]:
-    doc = _html.soup(html)
+    return _parse_cards(_html.soup(html))
+
+
+def _parse_cards(doc) -> list[Offer]:
     offers = []
     for card in doc.select("div.products__item"):
         link = card.select_one("a[href]")
