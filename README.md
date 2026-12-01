@@ -28,6 +28,13 @@ Supabase (PostgreSQL) — хранилище конвейера; сайт к б�
 | `sferazvyka` | sferazvyka.ru | Мегагрупп: папка «Новый винил» | — |
 | `doctorhead` | doctorhead.ru | Битрикс: цены и наличие в листинге винила | — |
 | `respublica` | respublica.ru | HTML-листинг винила, разметка schema.org | при наличии GTIN |
+| `plastinka` | plastinka.com («Фонотека») | Новый винил, запечатанные SS/SS, наличие Schema.org | — |
+| `vinyloman` | vinyloman.ru | Публичные XLS-прайсы зарубежных, российских и независимых изданий; заказ по строке прайса | при наличии |
+| `imagineclub` | imagine-club.com | Фильтр состояния S, винил и цена в листинге | — |
+| `maximumvinyl` | maximumvinyl.ru | Раздел нового винила, состояние и наличие Schema.org | — |
+| `oroshop` | oroshop.ru | Склад в СПб, самая низкая цена доступного экземпляра MINT | — |
+| `ultrahd66` | ultrahd66.ru | Неигранные пластинки с хранения, цена и остаток в листинге | — |
+| `vinylmarkt` | vinylmarkt.ru | Штатный листинг Битрикс с фильтром наличия | — |
 | `pult` | pult.ru | JSON в HTML листинга — **выключен**: 403 серверам GitHub, затем JS-проверка на бота | ✅ |
 
 Без штрихкода позиции сопоставляются по «исполнитель + альбом» (`pipeline/textmatch.py`): исполнитель и альбом
