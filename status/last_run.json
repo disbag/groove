@@ -1,48 +1,48 @@
 {
-  "started_at": "2026-12-04T10:40:42+00:00",
+  "started_at": "2026-12-05T02:55:30+00:00",
   "scrape": [
     {
       "shop": "stoprobot",
       "status": "ok",
-      "offers": 1593,
-      "changed": 0,
-      "out_of_stock": 6,
+      "offers": 1589,
+      "changed": 4,
+      "out_of_stock": 1,
       "sections": {
         "stoprobot": "пустой список товаров"
       },
       "unknown_stock": 0,
-      "seconds": 56
+      "seconds": 52
     },
     {
       "shop": "korobka",
       "status": "ok",
-      "offers": 796,
+      "offers": 788,
       "changed": 0,
-      "out_of_stock": 10,
+      "out_of_stock": 1,
       "sections": {
         "korobka": "конец списка срезов"
       },
       "unknown_stock": 0,
-      "seconds": 10
+      "seconds": 5
     },
     {
       "shop": "vinylis",
       "status": "ok",
-      "offers": 6675,
-      "changed": 4,
-      "out_of_stock": 35,
+      "offers": 6649,
+      "changed": 2,
+      "out_of_stock": 12,
       "sections": {
         "https://vinyl-is.ru/catalog/vinilovye_plastinki/": "404"
       },
       "unknown_stock": 0,
-      "seconds": 904
+      "seconds": 931
     },
     {
       "shop": "plstkwrld",
       "status": "ok",
-      "offers": 3407,
-      "changed": 0,
-      "out_of_stock": 8,
+      "offers": 3413,
+      "changed": 10,
+      "out_of_stock": 1,
       "sections": {
         "/magazin/folder/black-death-metal": "404",
         "/magazin/folder/christmas": "404",
@@ -70,44 +70,44 @@
         "/magazin/folder/world-music": "404"
       },
       "unknown_stock": 0,
-      "seconds": 108
+      "seconds": 114
     },
     {
       "shop": "newartstore",
       "status": "ok",
-      "offers": 8540,
-      "changed": 48,
-      "out_of_stock": 20,
+      "offers": 8588,
+      "changed": 71,
+      "out_of_stock": 5,
       "sections": {
         "https://newartstore.ru/catalog/vinilovye_plastinki/": "повтор страницы"
       },
       "unknown_stock": 0,
-      "seconds": 594
+      "seconds": 271
     },
     {
       "shop": "vidika",
       "status": "ok",
-      "offers": 1636,
-      "changed": 108,
-      "out_of_stock": 2,
+      "offers": 1615,
+      "changed": 544,
+      "out_of_stock": 0,
       "sections": {
-        "/category/zarubezhnyy-vinil/": "последняя страница (54)",
+        "/category/zarubezhnyy-vinil/": "последняя страница (53)",
         "/category/russkiy-vinil/": "последняя страница (2)"
       },
       "unknown_stock": 0,
-      "seconds": 161
+      "seconds": 155
     },
     {
       "shop": "stereozona",
       "status": "ok",
-      "offers": 604,
-      "changed": 11,
-      "out_of_stock": 3,
+      "offers": 594,
+      "changed": 0,
+      "out_of_stock": 4,
       "sections": {
         "https://stereozona.ru/catalog/plastinki/": "повтор страницы"
       },
       "unknown_stock": 0,
-      "seconds": 46
+      "seconds": 44
     },
     {
       "shop": "sferazvyka",
@@ -119,43 +119,43 @@
         "/shop/folder/novye": "404"
       },
       "unknown_stock": 0,
-      "seconds": 38
+      "seconds": 39
     },
     {
       "shop": "doctorhead",
       "status": "ok",
-      "offers": 2728,
-      "changed": 90,
-      "out_of_stock": 16,
+      "offers": 2751,
+      "changed": 64,
+      "out_of_stock": 3,
       "sections": {
         "https://doctorhead.ru/catalog/muzyka/vinilovye-plastinki/": "последняя страница (95)"
       },
       "unknown_stock": 6,
-      "seconds": 219
+      "seconds": 202
     },
     {
       "shop": "respublica",
       "status": "ok",
-      "offers": 574,
-      "changed": 5,
-      "out_of_stock": 5,
+      "offers": 572,
+      "changed": 0,
+      "out_of_stock": 1,
       "sections": {
         "https://www.respublica.ru/muzyka-na-vinile": "последняя страница (19)"
       },
       "unknown_stock": 0,
-      "seconds": 36
+      "seconds": 38
     },
     {
       "shop": "plastinka",
       "status": "ok",
-      "offers": 1567,
-      "changed": 0,
-      "out_of_stock": 11,
+      "offers": 1557,
+      "changed": 1,
+      "out_of_stock": 5,
       "sections": {
         "https://plastinka.com/lp/novii-vinil": "Страниц: 11"
       },
       "unknown_stock": 0,
-      "seconds": 20
+      "seconds": 21
     },
     {
       "shop": "vinyloman",
@@ -169,31 +169,31 @@
         "prochie": "прайс прочитан"
       },
       "unknown_stock": 0,
-      "seconds": 11
+      "seconds": 13
     },
     {
       "shop": "imagineclub",
       "status": "ok",
-      "offers": 4024,
-      "changed": 0,
-      "out_of_stock": 20,
+      "offers": 4100,
+      "changed": 96,
+      "out_of_stock": 6,
       "sections": {
-        "https://imagine-club.com/catalog?f%5B0%5D=field_condition_ref%3A24561": "Страниц: 252"
+        "https://imagine-club.com/catalog?f%5B0%5D=field_condition_ref%3A24561": "Страниц: 257"
       },
       "unknown_stock": 0,
-      "seconds": 835
+      "seconds": 882
     },
     {
       "shop": "maximumvinyl",
       "status": "ok",
       "offers": 1006,
-      "changed": 1,
+      "changed": 2,
       "out_of_stock": 0,
       "sections": {
         "https://maximumvinyl.ru/vinilovye-plastinki/novyj-vinil/": "Страниц: 31"
       },
       "unknown_stock": 0,
-      "seconds": 61
+      "seconds": 62
     },
     {
       "shop": "oroshop",
@@ -205,7 +205,7 @@
         "https://oroshop.ru/catalog/in-stock": "Страниц: 3"
       },
       "unknown_stock": 0,
-      "seconds": 5
+      "seconds": 6
     },
     {
       "shop": "ultrahd66",
@@ -217,37 +217,37 @@
         "https://ultrahd66.ru/store/originalnye_plastiki_ne_igrannye_i_zapechatannye_mint_ss/": "Страниц: 1"
       },
       "unknown_stock": 0,
-      "seconds": 2
+      "seconds": 3
     },
     {
       "shop": "vinylmarkt",
       "status": "ok",
-      "offers": 11613,
-      "changed": 34,
-      "out_of_stock": 183,
+      "offers": 11522,
+      "changed": 68,
+      "out_of_stock": 69,
       "sections": {
-        "https://vinylmarkt.ru/catalog/vinilovye_plastinki/?NEXT_SMART_FILTER_299=1696975952&set_filter=y": "Страниц: 583"
+        "https://vinylmarkt.ru/catalog/vinilovye_plastinki/?NEXT_SMART_FILTER_299=1696975952&set_filter=y": "Страниц: 579"
       },
       "unknown_stock": 0,
-      "seconds": 1566
+      "seconds": 1928
     }
   ],
   "match": {
-    "text_local": 1465,
-    "not_found": 292,
-    "text": 285,
+    "barcode": 7,
+    "text_local": 133,
+    "not_found": 32,
+    "text": 25,
     "errors": 1,
-    "text_master": 13,
-    "api_calls": 1133
+    "api_calls": 100
   },
   "refresh": {
     "refreshed": 500
   },
   "export": {
-    "albums": 20439,
-    "offers": 48208,
+    "albums": 20436,
+    "offers": 48286,
     "catalog_pages": 3156,
-    "artists": 8801
+    "artists": 8802
   },
-  "finished_at": "2026-12-04T12:28:46+00:00"
+  "finished_at": "2026-12-05T04:26:12+00:00"
 }
