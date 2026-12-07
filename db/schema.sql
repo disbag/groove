@@ -24,6 +24,7 @@ create table if not exists master (     -- карточка каталога (а
   fetched_at timestamptz not null default now()
 );
 
+alter table master add column if not exists artist_names text[];
 alter table master add column if not exists title_key text;  -- normalize.title_key(title), для поиска по названию
 create index if not exists master_title_key_idx on master (title_key);
 alter table master add column if not exists core_key text;   -- title_key без приписок: «Black Swan (OST)» → blackswan

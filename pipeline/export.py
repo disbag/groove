@@ -8,10 +8,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .normalize import fold, title_key
+from .russian_music import GENRE as RUSSIAN_MUSIC, includes_russian_artist
 from .textmatch import is_compilation
 
 # Магазины указывают David Bowie; в подписи Discogs также перечислены композиторы и оркестр.
 CATALOG_ARTIST_BY_MASTER = {50707: "David Bowie"}
+
+# Кредиты проверены по Discogs. Используем их для уже сохранённых альбомов до обновления метаданных.
+LEGACY_ARTIST_NAMES = {
+    4334469: ["Anderson .Paak", "Various"],
+    173584: ["Avey Tare", "Panda Bear"],
+    1830618: ["Andreas Vollenweider"],
+}
 
 PAGE_SIZE = 48
 SORTS = {
@@ -21,6 +29,7 @@ SORTS = {
 }
 # Жанры Discogs → адрес страницы и русское название (порядок = порядок на сайте)
 GENRES = [
+    ("russian-music", RUSSIAN_MUSIC, "Русская музыка"),
     ("rock", "Rock", "Рок"),
     ("electronic", "Electronic", "Электроника"),
     ("pop", "Pop", "Поп"),
@@ -57,7 +66,7 @@ def run(conn, out_dir: Path) -> dict:
     masters = {
         row["id"]: row
         for row in conn.execute(
-            "select id, tracklist from master where id = any(%s)", ([c["id"] for c in cards],)
+            "select id, tracklist, artist_names from master where id = any(%s)", ([c["id"] for c in cards],)
         )
     }
     shops = conn.execute(
@@ -83,6 +92,10 @@ def run(conn, out_dir: Path) -> dict:
         card["cover"] = card["cover_url"] or fallback
         card["shop_image"] = fallback if fallback != card["cover"] else None
 
+    for card in cards:
+        card["artist_names"] = masters[card["id"]]["artist_names"]
+        if includes_russian_artist(card["artist_display"], card["artist_names"]):
+            card["genres"] = list(dict.fromkeys([*(card["genres"] or []), RUSSIAN_MUSIC]))
     artists = _artists(cards)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for card in cards:
@@ -177,28 +190,41 @@ def artist_letter(name: str) -> str:
 
 
 def _artists(cards: list[dict]) -> list[dict]:
-    """Исполнители каталога по подписи альбома. Одинаковые с точностью до регистра и знаков склеиваются,
-    сборники (Various) в список не входят. Каждой карточке проставляется artist_slug."""
+    """Добавляет альбом на страницу каждого основного исполнителя."""
     groups: dict[str, dict] = {}
+    credits: list[tuple[dict, list[str]]] = []
     for card in cards:
-        name = card["artist_display"]
-        card["artist_slug"] = None
-        # «Кино = Кино», «Lada Dance = Лада Дэнс»: параллельное написание Discogs — тот же исполнитель
-        key = title_key(name.split(" = ", 1)[0])
-        if is_compilation(name) or not key:
-            continue
-        group = groups.setdefault(key, {"names": {}, "cards": []})
-        group["names"][name] = group["names"].get(name, 0) + 1
-        group["cards"].append(card)
+        override = CATALOG_ARTIST_BY_MASTER.get(card["id"])
+        names = [override] if override else card.get("artist_names") or LEGACY_ARTIST_NAMES.get(card["id"])
+        if not names:
+            primary, *_ = re.split(r"\s+(?:featuring|feat\.|ft\.)\s+", card["artist_display"], maxsplit=1, flags=re.I)
+            names = [primary]
+        keys = []
+        for name in names:
+            if name.casefold() in {"various", "various artists"}:
+                name = "Various"
+            elif is_compilation(name):
+                continue
+            key = title_key(name.split(" = ", 1)[0])
+            if not key or key in keys:
+                continue
+            keys.append(key)
+            group = groups.setdefault(key, {"names": {}, "cards": []})
+            group["names"][name] = group["names"].get(name, 0) + 1
+            group["cards"].append(card)
+        credits.append((card, keys))
+
     artists = []
-    for group in groups.values():
-        # самое частое написание; при равенстве — короче, то есть без « = …»
+    links = {}
+    for key, group in groups.items():
         name = max(group["names"], key=lambda n: (group["names"][n], -len(n), n))
         slug = artist_slug(name)
-        for card in group["cards"]:
-            card["artist_slug"] = slug
+        links[key] = {"slug": slug, "name": name}
         artists.append({"slug": slug, "name": name, "cards": group["cards"],
                         "min_price": min(c["min_price"] for c in group["cards"])})
+    for card, keys in credits:
+        card["artist_links"] = [links[key] for key in keys]
+        card["artist_slug"] = links[keys[0]]["slug"] if keys else None
     # цифры и знаки — в начало, под «#»
     return sorted(artists, key=lambda a: (artist_letter(a["name"]) != "#", _sort_name(a["name"]), a["slug"]))
 
@@ -216,6 +242,7 @@ def _card_json(card: dict, offers: list[dict], master: dict | None, now: str) ->
         "id": card["id"],
         "artist": card["artist_display"],
         "artist_slug": card["artist_slug"],
+        "artist_links": card["artist_links"],
         "title": card["title"],
         "year": card["year"],
         "genres": card["genres"],

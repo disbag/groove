@@ -22,7 +22,7 @@ def test_artist_letter():
     assert artist_letter("장기하와 얼굴들") == "장"
 
 
-def test_artists_groups_spellings_and_skips_compilations():
+def test_artists_groups_spellings_and_indexes_various():
     cards = [
         {"id": 1, "artist_display": "AC/DC", "title": "Back In Black", "min_price": 5000},
         {"id": 2, "artist_display": "AC/DC", "title": "Highway To Hell", "min_price": 4000},
@@ -33,8 +33,8 @@ def test_artists_groups_spellings_and_skips_compilations():
     ]
     artists = _artists(cards)
     assert [(a["slug"], a["name"], len(a["cards"]), a["min_price"]) for a in artists] == [
-        ("ac-dc", "AC/DC", 3, 4000), ("кино", "Кино", 2, 3000)]
-    assert [c["artist_slug"] for c in cards] == ["ac-dc", "ac-dc", "ac-dc", None, "кино", "кино"]
+        ("ac-dc", "AC/DC", 3, 4000), ("various", "Various", 1, 2000), ("кино", "Кино", 2, 3000)]
+    assert [c["artist_slug"] for c in cards] == ["ac-dc", "ac-dc", "ac-dc", "various", "кино", "кино"]
 
 
 def test_collapse_repeated_artist():
@@ -45,3 +45,27 @@ def test_collapse_repeated_artist():
     # настоящие имена и разные исполнители не трогаем
     for name in ("Duran Duran", "Talk Talk", "The The", "Манго-Манго", "Lada Dance = Лада Дэнс", "Simon & Garfunkel", "AC/DC"):
         assert collapse_repeated_artist(name) == name
+
+
+def test_discogs_primary_credits_create_separate_artist_pages():
+    from pipeline.match import master_values
+
+    examples = [
+        (4334469, [("Anderson .Paak", "Presents"), ("Various", "")], ["anderson-paak", "various"]),
+        (173584, [("Avey Tare", "And"), ("Panda Bear", "")], ["avey-tare", "panda-bear"]),
+        (1830618, [("Andreas Vollenweider", "Featuring"), ("Isabel Gehweiler", "")], ["andreas-vollenweider"]),
+        (10, [("Earth, Wind & Fire", "")], ["earth-wind-fire"]),
+        (11, [("AC/DC", " & "), ("AC/DC", "")], ["ac-dc"]),
+        (12, [("Robert Fripp", "Featuring"), ("Brian Eno", "And"), ("David Bowie", "")], ["robert-fripp"]),
+    ]
+    for album_id, credits, expected in examples:
+        card = master_values(album_id, {"artists": [{"name": name, "join": join} for name, join in credits]})
+        card["min_price"] = 1000
+        pages = _artists([card])
+        assert [link["slug"] for link in card["artist_links"]] == expected
+        assert {artist["slug"] for artist in pages} == set(expected)
+        assert all(artist["cards"] == [card] for artist in pages)
+        if album_id in (4334469, 173584, 1830618):
+            card["artist_names"] = None
+            _artists([card])
+            assert [link["slug"] for link in card["artist_links"]] == expected

@@ -410,7 +410,8 @@ def refresh(conn, discogs: Discogs, limit: int = 500, budget_minutes: float = 15
             """select m.id from master m
                where m.fetched_at < now() - interval '7 days'
                  and exists (select 1 from offer o where o.master_id = m.id and o.in_stock)
-               order by m.fetched_at limit %s""",
+               order by (m.artist_names is null and m.artist_display ~* '(, | & | / | and | featuring | feat\\.)') desc,
+                        m.fetched_at limit %s""",
             (limit,),
         )
     ]
@@ -438,6 +439,20 @@ def refresh(conn, discogs: Discogs, limit: int = 500, budget_minutes: float = 15
     return dict(stats)
 
 
+def primary_artist_names(artists: list[dict]) -> list[str]:
+    """Основные исполнители в порядке кредитов Discogs."""
+    names = []
+    previous_join = ""
+    for artist in artists:
+        name = clean_discogs_name(artist.get("name") or "")
+        if re.fullmatch(r"feat(?:uring)?\.?|ft\.?|with special guest(?:s)?", previous_join, re.I):
+            break
+        if name and previous_join != "=":
+            names.append(name)
+        previous_join = (artist.get("join") or "").strip()
+    return names
+
+
 def master_values(master_id: int, data: dict) -> dict:
     """Поля таблицы master из ответа Discogs /masters/{id} или /releases/{id} (для релизов без мастера)."""
     artists = data.get("artists") or []
@@ -445,6 +460,7 @@ def master_values(master_id: int, data: dict) -> dict:
         clean_discogs_name(a.get("name") or "") + (f" {a['join']} " if a.get("join") else "")
         for a in artists
     ).replace(" , ", ", ").strip() or "Various"
+    artist_names = primary_artist_names(artists)
     images = data.get("images") or []
     primary = next((i for i in images if i.get("type") == "primary"), images[0] if images else {})
     tracklist = [
@@ -456,6 +472,7 @@ def master_values(master_id: int, data: dict) -> dict:
         "id": master_id,
         "title": data.get("title") or "",
         "artist_display": artist_display,
+        "artist_names": artist_names,
         "year": _year(data.get("year")),
         "genres": data.get("genres") or [],
         "styles": data.get("styles") or [],
@@ -472,13 +489,13 @@ def _upsert_master(conn, master_id: int, data: dict) -> None:
     values = master_values(master_id, data)
     values["tracklist"] = Jsonb(values["tracklist"])
     conn.execute(
-        """insert into master (id, title, artist_display, year, genres, styles, cover_url, cover_thumb, tracklist,
+        """insert into master (id, title, artist_display, artist_names, year, genres, styles, cover_url, cover_thumb, tracklist,
                                discogs_uri, title_key, core_key)
-           values (%(id)s, %(title)s, %(artist_display)s, %(year)s, %(genres)s, %(styles)s,
+           values (%(id)s, %(title)s, %(artist_display)s, %(artist_names)s, %(year)s, %(genres)s, %(styles)s,
                    %(cover_url)s, %(cover_thumb)s, %(tracklist)s, %(discogs_uri)s, %(title_key)s, %(core_key)s)
            on conflict (id) do update set
              title = excluded.title, title_key = excluded.title_key, core_key = excluded.core_key,
-             artist_display = excluded.artist_display,
+             artist_display = excluded.artist_display, artist_names = excluded.artist_names,
              year = excluded.year,
              genres = excluded.genres, styles = excluded.styles, cover_url = excluded.cover_url,
              cover_thumb = excluded.cover_thumb, tracklist = excluded.tracklist,

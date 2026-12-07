@@ -30,6 +30,14 @@ watch(
   { immediate: true },
 )
 
+const artistSuffix = computed(() => {
+  const links = album.value?.artist_links
+  if (links?.length !== 1) return ''
+  const name = links[0].name
+  const credit = album.value.artist
+  return credit.startsWith(name + ' ') ? credit.slice(name.length) : ''
+})
+
 const genreNames = computed(() => {
   const map = Object.fromEntries((props.meta?.genres || []).map((g) => [g.name, g.ru]))
   return (album.value?.genres || []).map((g) => map[g] || g)
@@ -71,7 +79,12 @@ function edition(offer) {
 
       <div class="album-info">
         <p class="album-artist big">
-          <RouterLink v-if="album.artist_slug" :to="`/artist/${album.artist_slug}`" class="artist-link">{{ album.artist }}</RouterLink>
+          <template v-if="album.artist_links?.length">
+            <template v-for="(artist, index) in album.artist_links" :key="artist.slug">
+              <span v-if="index">, </span><RouterLink :to="`/artist/${artist.slug}`" class="artist-link">{{ artist.name }}</RouterLink>
+            </template>{{ artistSuffix }}
+          </template>
+          <RouterLink v-else-if="album.artist_slug" :to="`/artist/${album.artist_slug}`" class="artist-link">{{ album.artist }}</RouterLink>
           <template v-else>{{ album.artist }}</template>
         </p>
         <h1 class="album-name">{{ album.title }}</h1>
