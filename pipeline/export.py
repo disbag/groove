@@ -43,10 +43,9 @@ GENRES = [
     ("blues", "Blues", "Блюз"),
     ("latin", "Latin", "Латино"),
     ("childrens", "Children's", "Детская"),
-    ("non-music", "Non-Music", "Не музыка"),
-    ("brass-military", "Brass & Military", "Духовая и военная"),
 ]
 GENRE_SLUG = {name: slug for slug, name, _ in GENRES}
+HIDDEN_GENRES = {"Non-Music", "Brass & Military"}
 
 
 def run(conn, out_dir: Path) -> dict:
@@ -245,7 +244,7 @@ def _card_json(card: dict, offers: list[dict], master: dict | None, now: str) ->
         "artist_links": card["artist_links"],
         "title": card["title"],
         "year": card["year"],
-        "genres": card["genres"],
+        "genres": [genre for genre in card["genres"] or [] if genre not in HIDDEN_GENRES],
         "styles": card["styles"],
         "cover": card["cover"],
         "thumb": card["thumb"],

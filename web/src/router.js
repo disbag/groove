@@ -40,6 +40,13 @@ export const router = createRouter({
   },
 })
 
+// Сохранённые ссылки на удалённые жанры открывают общий каталог.
+router.beforeEach((to) => {
+  if (to.name === 'genre' && ['non-music', 'brass-military'].includes(to.params.genre)) {
+    return { name: 'catalog' }
+  }
+})
+
 // Страницы альбома, поиска, жанра и исполнителя ставят свой заголовок сами
 router.afterEach((to) => {
   if (!['album', 'search', 'genre', 'artist', 'artists'].includes(to.name)) document.title = 'Groove — цены на винил'
