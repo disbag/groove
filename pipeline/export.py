@@ -21,6 +21,9 @@ LEGACY_ARTIST_NAMES = {
     1830618: ["Andreas Vollenweider"],
 }
 
+# «БГ» и «БГ+» имеют один ключ после нормализации.
+ARTIST_ALIASES = {title_key("БГ"): "Борис Гребенщиков"}
+
 PAGE_SIZE = 48
 SORTS = {
     "new": lambda c: (-c["first_seen_at"].timestamp(), c["id"]),
@@ -205,6 +208,9 @@ def _artists(cards: list[dict]) -> list[dict]:
             elif is_compilation(name):
                 continue
             key = title_key(name.split(" = ", 1)[0])
+            if canonical := ARTIST_ALIASES.get(key):
+                name = canonical
+                key = title_key(canonical)
             if not key or key in keys:
                 continue
             keys.append(key)

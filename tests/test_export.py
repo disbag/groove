@@ -69,3 +69,19 @@ def test_discogs_primary_credits_create_separate_artist_pages():
             card["artist_names"] = None
             _artists([card])
             assert [link["slug"] for link in card["artist_links"]] == expected
+
+
+def test_boris_grebenshchikov_aliases_share_one_artist_page():
+    cards = [
+        {"id": 3683547, "artist_display": "БГ+", "min_price": 2800},
+        {"id": 2, "artist_display": "БГ", "artist_names": ["БГ"], "min_price": 2400},
+        {"id": 3, "artist_display": "Борис Гребенщиков", "min_price": 1900},
+        {"id": 4, "artist_display": "Борис Гребенщиков, БГ", "artist_names": ["БГ", "Борис Гребенщиков"],
+         "min_price": 2000},
+    ]
+    artist, = _artists(cards)
+    assert (artist["name"], artist["slug"], artist["min_price"]) == (
+        "Борис Гребенщиков", "борис-гребенщиков", 1900,
+    )
+    assert [card["id"] for card in artist["cards"]] == [3683547, 2, 3, 4]
+    assert all(card["artist_links"] == [{"name": artist["name"], "slug": artist["slug"]}] for card in cards)

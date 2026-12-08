@@ -40,8 +40,11 @@ export const router = createRouter({
   },
 })
 
-// Сохранённые ссылки на удалённые жанры открывают общий каталог.
+// Сохранённые ссылки открывают актуальные страницы каталога.
 router.beforeEach((to) => {
+  if (to.name === 'artist' && to.params.slug === 'бг') {
+    return { name: 'artist', params: { slug: 'борис-гребенщиков' }, query: to.query, hash: to.hash }
+  }
   if (to.name === 'genre' && ['non-music', 'brass-military'].includes(to.params.genre)) {
     return { name: 'catalog' }
   }
